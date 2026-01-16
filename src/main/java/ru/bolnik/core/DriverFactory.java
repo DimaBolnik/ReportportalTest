@@ -25,12 +25,22 @@ public class DriverFactory {
         if (Boolean.parseBoolean(ConfigManager.get("headless"))) {
             options.addArguments("--headless=new");
         }
+        // Режим инкогнито
+        if (Boolean.parseBoolean(ConfigManager.get("incognito"))) {
+            options.addArguments("--incognito");
+        }
 
         return new ChromeDriver(options);
     }
 
     public static void quitDriver() {
         if (driver.get() != null) {
+            try {
+                // Ждем 2 секунды перед закрытием
+                Thread.sleep(2000);
+            } catch (InterruptedException e) {
+                e.printStackTrace();
+            }
             driver.get().quit();
             driver.remove();
         }
