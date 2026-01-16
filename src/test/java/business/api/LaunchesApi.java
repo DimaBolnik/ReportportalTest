@@ -79,5 +79,4 @@ public class LaunchesApi {
                 .put("/" + projectName + "/launch/" + launchId + "/finish");
     }
 
-
 }

@@ -15,11 +15,14 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 public class LaunchesTests extends BaseTest {
 
     private LaunchesPage launchesPage;
-    private static final String launchName = TestDataManager.get("launch.name");
-    private static final String launchCheckingId = TestDataManager.get("launch.checkingId");
+    private String launchName;
+    private String launchCheckingId;
 
     @BeforeEach
     void login() {
+        launchName = TestDataManager.get("launch.name");
+        launchCheckingId = TestDataManager.get("launch.checkingId");
+
         driver.get(TestDataManager.get("login.url"));
 
         LoginPage loginPage = new LoginPage(driver, wait);

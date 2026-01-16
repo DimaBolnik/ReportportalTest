@@ -2,10 +2,7 @@ package tests.api;
 
 import business.api.LaunchesApi;
 import io.restassured.response.Response;
-import org.junit.jupiter.api.MethodOrderer;
-import org.junit.jupiter.api.Order;
-import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.TestMethodOrder;
+import org.junit.jupiter.api.*;
 import ru.bolnik.core.BaseApiTest;
 import ru.bolnik.core.TestDataManager;
 
@@ -15,14 +12,21 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 public class LaunchesApiTests extends BaseApiTest {
 
     private final String projectName = TestDataManager.get("project.name");
-    private final String existingLaunchId = TestDataManager.get("launch.existingId");
+    private final String existingLaunchId = TestDataManager.get("launch.checkingId");
     private final String launchName = TestDataManager.get("launch.name");
     private final String updatedLaunchName = TestDataManager.get("launch.updatedName");
 
     private static String createdLaunchId;
 
 
-    private final LaunchesApi api = new LaunchesApi(apiToken);
+    private LaunchesApi api;
+
+
+    @BeforeEach
+     void beforeEach() {
+        api = new LaunchesApi(apiToken);
+    }
+
 
     @Test
     @Order(1)
