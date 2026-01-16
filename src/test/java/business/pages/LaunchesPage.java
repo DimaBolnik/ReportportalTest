@@ -10,12 +10,10 @@ import ru.bolnik.core.BasePage;
 
 public class LaunchesPage extends BasePage {
 
-
-    private final By specificLaunch = By.xpath("//div[@data-id='17']//span[text()='Demo Api Tests']");
     private final By logView = By.xpath("//a[normalize-space(text())='Log view']");
     private final By addFilterButton = By.xpath("//button[.//span[text()='Add filter']]");
     private final By sortDropdownArrow = By.cssSelector("span.inputDropdownSorting__arrow--bdJxK");
-    // Локатор текущего значения сортировки
+
     private final By sortValue = By.cssSelector("div.inputDropdownSorting__select-block--zFyT7 span.inputDropdownSorting__value--TS0Qo");
 
     private final By nameInputLaunchName = By.cssSelector("input[placeholder='Enter name']");
@@ -28,8 +26,8 @@ public class LaunchesPage extends BasePage {
         super(driver, wait);
     }
 
-    public void clickSpecificLaunch() {
-        wait.until(ExpectedConditions.elementToBeClickable(specificLaunch)).click();
+    public void clickSpecificLaunch(String launchId, String launchName) {
+        wait.until(ExpectedConditions.elementToBeClickable(launchById(launchId, launchName))).click();
     }
 
     public void clickLogView() {
@@ -66,7 +64,7 @@ public class LaunchesPage extends BasePage {
         input.sendKeys(name);
     }
 
-    // Стабильный локатор по тексту запуска
+    // локатор по тексту запуска
     private By launchByName(String name) {
         return By.xpath("//a[contains(@class,'itemInfo__name-link')]//span[text()='" + name + "']");
     }
@@ -103,5 +101,8 @@ public class LaunchesPage extends BasePage {
         }
     }
 
+    private By launchById(String launchId, String launchName) {
+        return By.xpath("//div[@data-id='" + launchId + "']//span[text()='" + launchName + "']");
+    }
 
 }

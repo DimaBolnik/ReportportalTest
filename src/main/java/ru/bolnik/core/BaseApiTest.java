@@ -10,7 +10,7 @@ public abstract class BaseApiTest {
     @BeforeEach
     void setUp() {
         // Базовый URL
-        RestAssured.baseURI = "https://demo.reportportal.io/api/v1";
+        RestAssured.baseURI = ConfigManager.get("base.url");
 
         // Токен берем из config.properties
         apiToken = ConfigManager.get("rp.apiToken");

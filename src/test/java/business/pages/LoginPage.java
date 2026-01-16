@@ -5,6 +5,7 @@ import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.openqa.selenium.support.ui.WebDriverWait;
 import ru.bolnik.core.BasePage;
+import ru.bolnik.core.ConfigManager;
 
 public class LoginPage extends BasePage {
 
@@ -16,16 +17,12 @@ public class LoginPage extends BasePage {
         super(driver, wait);
     }
 
-    public void clickLogin() {
-        wait.until(ExpectedConditions.elementToBeClickable(loginButton)).click();
-    }
-
-    public void login(String login, String password) {
+    public void login() {
         wait.until(ExpectedConditions.visibilityOfElementLocated(loginInput)).clear();
-        driver.findElement(loginInput).sendKeys(login);
+        driver.findElement(loginInput).sendKeys(ConfigManager.get("rp.login"));
 
         driver.findElement(passwordInput).clear();
-        driver.findElement(passwordInput).sendKeys(password);
+        driver.findElement(passwordInput).sendKeys(ConfigManager.get("rp.password"));
 
         driver.findElement(loginButton).click();
     }

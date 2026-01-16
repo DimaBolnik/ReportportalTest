@@ -2,72 +2,64 @@ package tests.api;
 
 import business.api.LaunchesApi;
 import io.restassured.response.Response;
+import org.junit.jupiter.api.MethodOrderer;
 import org.junit.jupiter.api.Order;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.TestMethodOrder;
 import ru.bolnik.core.BaseApiTest;
+import ru.bolnik.core.TestDataManager;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
+@TestMethodOrder(MethodOrderer.OrderAnnotation.class)
 public class LaunchesApiTests extends BaseApiTest {
 
-    private final String projectName = "default_personal";
+    private final String projectName = TestDataManager.get("project.name");
+    private final String existingLaunchId = TestDataManager.get("launch.existingId");
+    private final String launchName = TestDataManager.get("launch.name");
+    private final String updatedLaunchName = TestDataManager.get("launch.updatedName");
 
-    private static String launchId;
+    private static String createdLaunchId;
 
+
+    private final LaunchesApi api = new LaunchesApi(apiToken);
 
     @Test
     @Order(1)
     void startLaunchTest() {
-        LaunchesApi api = new LaunchesApi(apiToken);
-
-        Response createResponse = api.createLaunch(projectName, "API Launch Test");
-        launchId = createResponse.jsonPath().getString("id");
-
-        assertEquals(201, createResponse.getStatusCode());
+        Response response = api.createLaunch(projectName, launchName);
+        createdLaunchId = response.jsonPath().getString("id");
+        assertEquals(201, response.getStatusCode());
     }
 
     @Test
     @Order(2)
     void finishLaunchTest() {
-        LaunchesApi api = new LaunchesApi(apiToken);
-
-        Response response = api.finishLaunch(projectName, launchId);
-
+        Response response = api.finishLaunch(projectName, createdLaunchId);
         assertEquals(200, response.getStatusCode());
     }
 
     @Test
     void getLaunchTest() {
-        LaunchesApi api = new LaunchesApi(apiToken);
-        String launchId = "8";
-        Response response = api.getLaunch(projectName, launchId);
+        Response response = api.getLaunch(projectName, existingLaunchId);
         assertEquals(200, response.getStatusCode());
     }
 
     @Test
     void updateLaunchTest() {
-        LaunchesApi api = new LaunchesApi(apiToken);
-        String launchId = "8";
-        Response response = api.updateLaunch(projectName, launchId, "Updated Launch Name");
+        Response response = api.updateLaunch(projectName, existingLaunchId, updatedLaunchName);
         assertEquals(200, response.getStatusCode());
     }
 
     @Test
     void deleteLaunchTest() {
-        LaunchesApi api = new LaunchesApi(apiToken);
-        String launchId = "7";
-        Response response = api.deleteLaunch(projectName, launchId);
+        Response response = api.deleteLaunch(projectName, existingLaunchId);
         assertEquals(200, response.getStatusCode());
     }
 
     @Test
     void listLaunchesTest() {
-        LaunchesApi api = new LaunchesApi(apiToken);
         Response response = api.listLaunches(projectName);
         assertEquals(200, response.getStatusCode());
-        assertTrue(response.jsonPath().getList("content").size() >= 0);
     }
-
-
 }

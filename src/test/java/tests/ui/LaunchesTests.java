@@ -8,63 +8,63 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import ru.bolnik.core.BaseTest;
+import ru.bolnik.core.TestDataManager;
 
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class LaunchesTests extends BaseTest {
 
+    private LaunchesPage launchesPage;
+    private static final String launchName = TestDataManager.get("launch.name");
+    private static final String launchCheckingId = TestDataManager.get("launch.checkingId");
+
     @BeforeEach
     void login() {
-        driver.get("https://demo.reportportal.io/");
+        driver.get(TestDataManager.get("login.url"));
 
         LoginPage loginPage = new LoginPage(driver, wait);
-        loginPage.clickLogin();
+        loginPage.login();
+
+        launchesPage = new LaunchesPage(driver, wait);
     }
 
     @Test
     void checkingLogsTest() {
-
-        LaunchesPage launchesPage = new LaunchesPage(driver, wait);
-        launchesPage.clickSpecificLaunch();
+        launchesPage.clickSpecificLaunch(launchCheckingId, launchName);
         launchesPage.clickLogView();
 
-        assertTrue(driver.getCurrentUrl().contains("/launches/all/17/log"), "Страница логов не открылась");
+        // Используем launchId из пропертей
+        assertTrue(driver.getCurrentUrl().contains("/launches/all/" + launchCheckingId + "/log"),
+                "Страница логов не открылась");
     }
 
     @Test
     void selectionByNameTest() {
-        LaunchesPage launchesPage = new LaunchesPage(driver, wait);
         launchesPage.clickAddFilter();
-        // Вводим название запуска
-        String launchName = "Demo Api Tests";
         launchesPage.enterLaunchName(launchName);
 
-        // Проверяем, что запуск с таким названием появился
         boolean isDisplayed = launchesPage.isLaunchWithNameDisplayed(launchName);
         assertTrue(isDisplayed, "Запуск с названием '" + launchName + "' не отображается в таблице.");
     }
 
     @Test
     void selectionByFilterTest() {
-        LaunchesPage launchesPage = new LaunchesPage(driver, wait);
         launchesPage.clickAddFilter();
         launchesPage.selectSortBy(SortOption.LAUNCH_NAME);
-        // Проверяем, что выбранная опция отобразилась рядом с "Sort by:"
-        String selected = launchesPage.getSelectedSortValue();
-        Assertions.assertEquals(SortOption.LAUNCH_NAME.getText(), selected, "Выбранная сортировка не совпадает с отображаемой");
 
+        String selected = launchesPage.getSelectedSortValue();
+        Assertions.assertEquals(SortOption.LAUNCH_NAME.getText(), selected,
+                "Выбранная сортировка не совпадает с отображаемой");
     }
 
     @Test
     void selectFieldFromMoreTest() {
-        LaunchesPage launchesPage = new LaunchesPage(driver, wait);
         launchesPage.clickAddFilter();
 
         LaunchFilterField field = LaunchFilterField.LAUNCH_NUMBER;
         launchesPage.openMoreAndSelectField(field);
+
         boolean isDisplayed = launchesPage.isFilterSelected(field.getDisplayName());
         assertTrue(isDisplayed, "Фильтр с названием '" + field.getDisplayName() + "' не отображается на странице.");
     }
-
-
 }
