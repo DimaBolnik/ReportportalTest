@@ -13,6 +13,7 @@ public class LaunchesApiTests extends BaseApiTest {
 
     private final String projectName = TestDataManager.get("project.name");
     private final String existingLaunchId = TestDataManager.get("launch.checkingId");
+    private final String deleteLaunchId = TestDataManager.get("launch.deleteId");
     private final String launchName = TestDataManager.get("launch.name");
     private final String updatedLaunchName = TestDataManager.get("launch.updatedName");
 
@@ -57,7 +58,7 @@ public class LaunchesApiTests extends BaseApiTest {
 
     @Test
     void deleteLaunchTest() {
-        Response response = api.deleteLaunch(projectName, existingLaunchId);
+        Response response = api.deleteLaunch(projectName, deleteLaunchId);
         assertEquals(200, response.getStatusCode());
     }
 

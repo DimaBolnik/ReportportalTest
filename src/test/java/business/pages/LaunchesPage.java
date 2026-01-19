@@ -13,96 +13,103 @@ public class LaunchesPage extends BasePage {
     private final By logView = By.xpath("//a[normalize-space(text())='Log view']");
     private final By addFilterButton = By.xpath("//button[.//span[text()='Add filter']]");
     private final By sortDropdownArrow = By.cssSelector("span.inputDropdownSorting__arrow--bdJxK");
-
     private final By sortValue = By.cssSelector("div.inputDropdownSorting__select-block--zFyT7 span.inputDropdownSorting__value--TS0Qo");
-
     private final By nameInputLaunchName = By.cssSelector("input[placeholder='Enter name']");
     private final By clearButtonLaunchName = By.cssSelector(".inputConditional__clear-icon--WlhUb");
-
     private final By moreButton = By.cssSelector(".entitiesSelector__toggler--_p1QT");
-
 
     public LaunchesPage(WebDriver driver, WebDriverWait wait) {
         super(driver, wait);
+        log.info("Создан Page Object LaunchesPage");
     }
 
+    // Клик по конкретному запуску по id и имени
     public void clickSpecificLaunch(String launchId, String launchName) {
+        log.info("Кликаем по запуску: id={}, name={}", launchId, launchName);
         wait.until(ExpectedConditions.elementToBeClickable(launchById(launchId, launchName))).click();
     }
 
+    // Клик по кнопке Log view
     public void clickLogView() {
+        log.info("Кликаем по кнопке 'Log view'");
         wait.until(ExpectedConditions.elementToBeClickable(logView)).click();
     }
 
+    // Клик по кнопке Add filter
     public void clickAddFilter() {
+        log.info("Кликаем по кнопке 'Add filter'");
         wait.until(ExpectedConditions.elementToBeClickable(addFilterButton)).click();
     }
 
+    // Выбор сортировки из enum
     public void selectSortBy(SortOption option) {
-
+        log.info("Открываем выпадающий список сортировки");
         wait.until(ExpectedConditions.elementToBeClickable(sortDropdownArrow)).click();
-
-        // Кликаем по опции, динамически по тексту из enum
         wait.until(ExpectedConditions.elementToBeClickable(
-                By.xpath("//div[text()='" + option.getText() + "']")
-        )).click();
+                By.xpath("//div[text()='" + option.getText() + "']"))).click();
+        log.info("Выбрана сортировка: {}", option.getText());
     }
 
-    // Метод для получения текущего выбранного текста сортировки
+    // Получение текущей выбранной сортировки
     public String getSelectedSortValue() {
-        return wait.until(ExpectedConditions.visibilityOfElementLocated(sortValue)).getText();
+        String value = wait.until(ExpectedConditions.visibilityOfElementLocated(sortValue)).getText();
+        log.info("Текущая выбранная сортировка: {}", value);
+        return value;
     }
 
-    // Метод для работы с полем
+    // Ввод имени запуска в поле поиска
     public void enterLaunchName(String name) {
-        // Очистка поля перед вводом
+        log.info("Очищаем поле поиска по имени запуска");
         wait.until(ExpectedConditions.elementToBeClickable(clearButtonLaunchName)).click();
-
-        // Ввод текста
         WebElement input = wait.until(ExpectedConditions.elementToBeClickable(nameInputLaunchName));
         input.clear();
         input.sendKeys(name);
+        log.info("Вводим имя запуска: {}", name);
     }
 
-    // локатор по тексту запуска
+    // Локатор по имени запуска
     private By launchByName(String name) {
         return By.xpath("//a[contains(@class,'itemInfo__name-link')]//span[text()='" + name + "']");
     }
 
+    // Проверка, что запуск с заданным именем отображается
     public boolean isLaunchWithNameDisplayed(String name) {
         try {
             wait.until(ExpectedConditions.visibilityOfElementLocated(launchByName(name)));
+            log.info("Запуск с именем '{}' отображается на странице", name);
             return true;
         } catch (TimeoutException e) {
+            log.warn("Запуск с именем '{}' не найден на странице", name);
             return false;
         }
     }
 
+    // Открыть More и выбрать поле фильтра
     public void openMoreAndSelectField(LaunchFilterField field) {
-        // Кликаем по кнопке More
+        log.info("Открываем 'More' для выбора поля фильтра");
         wait.until(ExpectedConditions.elementToBeClickable(moreButton)).click();
-
-        // Локатор чекбокса прямо внутри метода
         By checkboxLocator = By.xpath("//label[contains(@class,'inputCheckbox__input-checkbox')]//span[text()='"
                                       + field.getDisplayName() + "']");
-
-        // Кликаем по нужному чекбоксу
         wait.until(ExpectedConditions.elementToBeClickable(checkboxLocator)).click();
+        log.info("Выбран фильтр: {}", field.getDisplayName());
     }
 
+    // Проверка, что фильтр активен
     public boolean isFilterSelected(String filterName) {
         try {
             wait.until(ExpectedConditions.visibilityOfElementLocated(
                     By.xpath(String.format("//span[contains(@class,'fieldFilterEntity__entity-name') and text()='%s']", filterName))
             ));
+            log.info("Фильтр '{}' активен на странице", filterName);
             return true;
         } catch (Exception e) {
+            log.warn("Фильтр '{}' не активен на странице", filterName);
             return false;
         }
     }
 
+    // Локатор по id и имени запуска
     private By launchById(String launchId, String launchName) {
         return By.xpath("//div[@data-id='" + launchId + "']//span[text()='" + launchName + "']");
     }
-
 }
