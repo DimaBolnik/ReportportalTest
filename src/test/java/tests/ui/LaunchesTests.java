@@ -21,8 +21,7 @@ public class LaunchesTests extends BaseTest {
     // Логинимся перед каждым тестом
     @BeforeEach
     void login() {
-        launchName = TestDataManager.get("launch.name");
-        launchCheckingId = TestDataManager.get("launch.checkingId");
+        launchesPage = new LaunchesPage(driver, wait);
 
         log.info("Открываем страницу логина: {}", TestDataManager.get("login.url"));
         driver.get(TestDataManager.get("login.url"));
@@ -31,7 +30,8 @@ public class LaunchesTests extends BaseTest {
         loginPage.login();
         log.info("Успешно выполнен логин");
 
-        launchesPage = new LaunchesPage(driver, wait);
+        launchName = launchesPage.getFirstLaunchName();
+        launchCheckingId = launchesPage.getFirstLaunchId();
         log.info("Инициализирован LaunchesPage");
     }
 

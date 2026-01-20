@@ -17,6 +17,7 @@ public class LaunchesPage extends BasePage {
     private final By nameInputLaunchName = By.cssSelector("input[placeholder='Enter name']");
     private final By clearButtonLaunchName = By.cssSelector(".inputConditional__clear-icon--WlhUb");
     private final By moreButton = By.cssSelector(".entitiesSelector__toggler--_p1QT");
+    private final By firstLaunchRow = By.xpath("(//div[@data-id])[1]");
 
     public LaunchesPage(WebDriver driver, WebDriverWait wait) {
         super(driver, wait);
@@ -111,5 +112,22 @@ public class LaunchesPage extends BasePage {
     // Локатор по id и имени запуска
     private By launchById(String launchId, String launchName) {
         return By.xpath("//div[@data-id='" + launchId + "']//span[text()='" + launchName + "']");
+    }
+
+    // Получить id первого запуска
+    public String getFirstLaunchId() {
+        log.info("Получаем ID первого запуска");
+        WebElement row = wait.until(ExpectedConditions.visibilityOfElementLocated(firstLaunchRow));
+        return row.getAttribute("data-id");
+    }
+
+    // Получить имя первого запуска
+    public String getFirstLaunchName() {
+        log.info("Получаем имя первого запуска");
+        WebElement row = wait.until(ExpectedConditions.visibilityOfElementLocated(firstLaunchRow));
+
+        return row.findElement(
+                By.xpath(".//a[contains(@class,'itemInfo__name-link')]//span")
+        ).getText();
     }
 }
