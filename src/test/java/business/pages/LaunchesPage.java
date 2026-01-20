@@ -7,6 +7,8 @@ import org.openqa.selenium.WebElement;
 import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.openqa.selenium.support.ui.WebDriverWait;
 import ru.bolnik.core.BasePage;
+import ru.bolnik.core.enums.LaunchFilterField;
+import ru.bolnik.core.enums.SortOption;
 
 public class LaunchesPage extends BasePage {
 

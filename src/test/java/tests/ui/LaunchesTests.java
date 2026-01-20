@@ -1,9 +1,9 @@
 package tests.ui;
 
-import business.pages.LaunchFilterField;
+import ru.bolnik.core.enums.LaunchFilterField;
 import business.pages.LaunchesPage;
 import business.pages.LoginPage;
-import business.pages.SortOption;
+import ru.bolnik.core.enums.SortOption;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
