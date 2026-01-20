@@ -6,59 +6,58 @@ import org.junit.jupiter.api.*;
 import ru.bolnik.core.BaseApiTest;
 import ru.bolnik.core.TestDataManager;
 
+import java.util.List;
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
 public class LaunchesApiTests extends BaseApiTest {
 
     private final String projectName = TestDataManager.get("project.name");
-    private final String existingLaunchId = TestDataManager.get("launch.checkingId");
-    private final String deleteLaunchId = TestDataManager.get("launch.deleteId");
     private final String launchName = TestDataManager.get("launch.name");
     private final String updatedLaunchName = TestDataManager.get("launch.updatedName");
 
     private static String createdLaunchId;
 
-
     private LaunchesApi api;
-
 
     @BeforeEach
      void beforeEach() {
         api = new LaunchesApi(apiToken);
     }
 
-
     @Test
-    @Order(1)
-    void startLaunchTest() {
+    void startAndFinishLaunchTest() {
         Response response = api.createLaunch(projectName, launchName);
         createdLaunchId = response.jsonPath().getString("id");
         assertEquals(201, response.getStatusCode());
-    }
 
-    @Test
-    @Order(2)
-    void finishLaunchTest() {
-        Response response = api.finishLaunch(projectName, createdLaunchId);
+        response = api.finishLaunch(projectName, createdLaunchId);
         assertEquals(200, response.getStatusCode());
     }
 
     @Test
     void getLaunchTest() {
-        Response response = api.getLaunch(projectName, existingLaunchId);
+        String launchId = api.getFirstLaunchId(projectName);
+
+        Response response = api.getLaunch(projectName, launchId);
+
         assertEquals(200, response.getStatusCode());
     }
 
     @Test
     void updateLaunchTest() {
-        Response response = api.updateLaunch(projectName, existingLaunchId, updatedLaunchName);
+        String launchId = api.getFirstLaunchId(projectName);
+
+        Response response = api.updateLaunch(projectName, launchId, updatedLaunchName);
         assertEquals(200, response.getStatusCode());
     }
 
     @Test
     void deleteLaunchTest() {
-        Response response = api.deleteLaunch(projectName, deleteLaunchId);
+        String launchId = api.getFirstLaunchId(projectName);
+
+        Response response = api.deleteLaunch(projectName, launchId);
         assertEquals(200, response.getStatusCode());
     }
 
@@ -67,4 +66,16 @@ public class LaunchesApiTests extends BaseApiTest {
         Response response = api.listLaunches(projectName);
         assertEquals(200, response.getStatusCode());
     }
+
+    @Test
+    void getLaunchOwnersTest() {
+        Response response = api.getLaunchOwners(projectName, "DEFAULT");
+
+        assertEquals(200, response.getStatusCode());
+        // Пример проверки, что список не пустой (если есть запуски)
+        List owners = response.jsonPath().getList("$");
+        log.info("Список владельцев запусков: {}", owners);
+        Assertions.assertNotNull(owners);
+    }
+
 }

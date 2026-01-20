@@ -119,4 +119,28 @@ public class LaunchesApi {
         log.info("Ответ finishLaunch: status={}", response.getStatusCode());
         return response;
     }
+
+    // Получение всех уникальных владельцев запусков проекта
+    public Response getLaunchOwners(String projectName, String mode) {
+        log.info("Получаем список владельцев запусков проекта: project={}, mode={}", projectName, mode);
+
+        Response response = given()
+                .header("Authorization", "Bearer " + apiToken)
+                .queryParam("filter.cnt.user", mode) // передаём mode, по умолчанию "DEFAULT"
+                .get("/" + projectName + "/launch/owners");
+
+        log.info("Ответ getLaunchOwners: status={}, body={}", response.getStatusCode(), response.asString());
+        return response;
+    }
+
+
+    public String getFirstLaunchId(String projectName) {
+        log.info("Получаем id первого запуска");
+
+        Response response = listLaunches(projectName);
+        response.then().statusCode(200);
+
+        return response.jsonPath().getString("content[0].id");
+    }
+
 }
