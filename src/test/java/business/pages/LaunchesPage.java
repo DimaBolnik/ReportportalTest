@@ -12,13 +12,13 @@ import ru.bolnik.core.enums.SortOption;
 
 public class LaunchesPage extends BasePage {
 
-    private final By logView = By.xpath("//a[normalize-space(text())='Log view']");
-    private final By addFilterButton = By.xpath("//button[.//span[text()='Add filter']]");
-    private final By sortDropdownArrow = By.cssSelector("span.inputDropdownSorting__arrow--bdJxK");
-    private final By sortValue = By.cssSelector("div.inputDropdownSorting__select-block--zFyT7 span.inputDropdownSorting__value--TS0Qo");
+    private final By logView = By.xpath("//div[contains(@class,'viewTabs__view-tabs')]/child::a[text()='Log view']");
+    private final By addFilterButton = By.xpath("//span[text()='Add filter']/ancestor::button");
+    private final By sortDropdownArrow = By.xpath("//span[contains(@class, 'inputDropdownSorting__arrow')]");
+    private final By sortValue = By.xpath("//span[contains(@class, 'inputDropdownSorting__value')]");
     private final By nameInputLaunchName = By.cssSelector("input[placeholder='Enter name']");
-    private final By clearButtonLaunchName = By.cssSelector(".inputConditional__clear-icon--WlhUb");
-    private final By moreButton = By.cssSelector(".entitiesSelector__toggler--_p1QT");
+    private final By clearButtonLaunchName = By.xpath("//i[contains(@class, 'inputConditional__clear')]");
+    private final By moreButton = By.xpath("//div[contains(@class, 'entitiesSelector__toggler') and normalize-space(text())='More']");
     private final By firstLaunchRow = By.xpath("(//div[@data-id])[1]");
 
     public LaunchesPage(WebDriver driver, WebDriverWait wait) {

@@ -10,7 +10,6 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-@TestMethodOrder(MethodOrderer.OrderAnnotation.class)
 public class LaunchesApiTests extends BaseApiTest {
 
     private final String projectName = TestDataManager.get("project.name");
@@ -73,7 +72,7 @@ public class LaunchesApiTests extends BaseApiTest {
 
         assertEquals(200, response.getStatusCode());
         // Пример проверки, что список не пустой (если есть запуски)
-        List owners = response.jsonPath().getList("$");
+        List<Object> owners = response.jsonPath().getList("$");
         log.info("Список владельцев запусков: {}", owners);
         Assertions.assertNotNull(owners);
     }
