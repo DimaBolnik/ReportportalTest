@@ -1,4 +1,4 @@
-package ru.bolnik.core.enums;
+package business.enums;
 
 // Enum для сортировки
 public enum SortOption {

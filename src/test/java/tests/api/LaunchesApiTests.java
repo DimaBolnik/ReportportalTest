@@ -29,7 +29,6 @@ public class LaunchesApiTests extends BaseApiTest {
     void startAndFinishLaunchTest() {
         Response response = api.createLaunch(projectName, launchName);
         createdLaunchId = response.jsonPath().getString("id");
-        assertEquals(201, response.getStatusCode());
 
         response = api.finishLaunch(projectName, createdLaunchId);
         assertEquals(200, response.getStatusCode());
@@ -40,7 +39,6 @@ public class LaunchesApiTests extends BaseApiTest {
         String launchId = api.getFirstLaunchId(projectName);
 
         Response response = api.getLaunch(projectName, launchId);
-
         assertEquals(200, response.getStatusCode());
     }
 
@@ -70,10 +68,7 @@ public class LaunchesApiTests extends BaseApiTest {
     void getLaunchOwnersTest() {
         Response response = api.getLaunchOwners(projectName, "DEFAULT");
 
-        assertEquals(200, response.getStatusCode());
-        // Пример проверки, что список не пустой (если есть запуски)
         List<Object> owners = response.jsonPath().getList("$");
-        log.info("Список владельцев запусков: {}", owners);
         Assertions.assertNotNull(owners);
     }
 

@@ -1,4 +1,4 @@
-package ru.bolnik.core.enums;
+package business.enums;
 
 public enum LaunchFilterField {
     LAUNCH_NUMBER("Launch number"),

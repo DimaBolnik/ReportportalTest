@@ -1,15 +1,15 @@
 package tests.ui;
 
-import ru.bolnik.core.enums.LaunchFilterField;
+import business.enums.LaunchFilterField;
 import business.pages.LaunchesPage;
 import business.pages.LoginPage;
-import ru.bolnik.core.enums.SortOption;
-import org.junit.jupiter.api.Assertions;
+import business.enums.SortOption;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import ru.bolnik.core.BaseTest;
 import ru.bolnik.core.TestDataManager;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class LaunchesTests extends BaseTest {
@@ -44,7 +44,6 @@ public class LaunchesTests extends BaseTest {
 
         assertTrue(driver.getCurrentUrl().contains("/launches/all/" + launchCheckingId + "/log"),
                 "Страница логов не открылась");
-        log.info("Страница логов успешно открыта для launchId={}", launchCheckingId);
     }
 
     // Фильтрация по имени запуска
@@ -56,7 +55,6 @@ public class LaunchesTests extends BaseTest {
 
         boolean isDisplayed = launchesPage.isLaunchWithNameDisplayed(launchName);
         assertTrue(isDisplayed, "Запуск с названием '" + launchName + "' не отображается в таблице.");
-        log.info("Запуск с названием '{}' найден в таблице", launchName);
     }
 
     // Проверка сортировки по имени запуска
@@ -67,9 +65,8 @@ public class LaunchesTests extends BaseTest {
         launchesPage.selectSortBy(SortOption.LAUNCH_NAME);
 
         String selected = launchesPage.getSelectedSortValue();
-        Assertions.assertEquals(SortOption.LAUNCH_NAME.getText(), selected,
+        assertEquals(SortOption.LAUNCH_NAME.getText(), selected,
                 "Выбранная сортировка не совпадает с отображаемой");
-        log.info("Сортировка успешно применена: {}", selected);
     }
 
     // Выбор поля через More
@@ -83,6 +80,5 @@ public class LaunchesTests extends BaseTest {
 
         boolean isDisplayed = launchesPage.isFilterSelected(field.getDisplayName());
         assertTrue(isDisplayed, "Фильтр с названием '" + field.getDisplayName() + "' не отображается на странице.");
-        log.info("Фильтр '{}' успешно выбран через More", field.getDisplayName());
     }
 }

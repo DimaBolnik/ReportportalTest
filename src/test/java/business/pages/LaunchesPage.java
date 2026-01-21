@@ -7,8 +7,8 @@ import org.openqa.selenium.WebElement;
 import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.openqa.selenium.support.ui.WebDriverWait;
 import ru.bolnik.core.BasePage;
-import ru.bolnik.core.enums.LaunchFilterField;
-import ru.bolnik.core.enums.SortOption;
+import business.enums.LaunchFilterField;
+import business.enums.SortOption;
 
 public class LaunchesPage extends BasePage {
 
@@ -19,7 +19,7 @@ public class LaunchesPage extends BasePage {
     private final By nameInputLaunchName = By.cssSelector("input[placeholder='Enter name']");
     private final By clearButtonLaunchName = By.xpath("//i[contains(@class, 'inputConditional__clear')]");
     private final By moreButton = By.xpath("//div[contains(@class, 'entitiesSelector__toggler') and normalize-space(text())='More']");
-    private final By firstLaunchRow = By.xpath("(//div[@data-id])[1]");
+    private final By firstLaunchRow = By.xpath("//div[contains(@class, 'gridHeader')]/following-sibling::*[@data-id]");
 
     public LaunchesPage(WebDriver driver, WebDriverWait wait) {
         super(driver, wait);
