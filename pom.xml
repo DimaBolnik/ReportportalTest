@@ -70,6 +70,20 @@
             <version>5.7.0</version>
         </dependency>
 
+        <!-- Allure JUnit 5 Integration -->
+        <dependency>
+            <groupId>io.qameta.allure</groupId>
+            <artifactId>allure-junit5</artifactId>
+            <version>2.29.0</version>
+        </dependency>
+
+        <!-- Allure Attachments (для скриншотов и логов) -->
+        <dependency>
+            <groupId>io.qameta.allure</groupId>
+            <artifactId>allure-attachments</artifactId>
+            <version>2.29.0</version>
+        </dependency>
+
     </dependencies>
 
     <build>
