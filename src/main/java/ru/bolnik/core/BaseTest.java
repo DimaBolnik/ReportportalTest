@@ -1,15 +1,23 @@
 package ru.bolnik.core;
 
+import io.qameta.allure.Attachment;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.extension.AfterEachCallback;
+import org.junit.jupiter.api.extension.ExtensionContext;
+import org.openqa.selenium.OutputType;
+import org.openqa.selenium.TakesScreenshot;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.support.ui.WebDriverWait;
+import io.qameta.allure.junit5.AllureJunit5;
+import org.junit.jupiter.api.extension.ExtendWith;
 
 import java.time.Duration;
 
-public abstract class BaseTest {
+@ExtendWith(AllureJunit5.class)
+public abstract class BaseTest implements AfterEachCallback {
 
     protected WebDriver driver;
     protected WebDriverWait wait;
@@ -29,10 +37,19 @@ public abstract class BaseTest {
         log.info("WebDriverWait установлен: {} секунд", timeout);
     }
 
-    @AfterEach
-    void tearDown() {
+
+    @Override
+    public void afterEach(ExtensionContext context) {
+        if (context.getExecutionException().isPresent()) {
+            saveScreenshot();
+        }
         log.info("Завершение UI теста. Закрытие браузера");
         DriverFactory.quitDriver();
         log.info("Браузер успешно закрыт");
+    }
+
+    @Attachment(value = "Скриншот при ошибке", type = "image/png")
+    public byte[] saveScreenshot() {
+        return ((TakesScreenshot) driver).getScreenshotAs(OutputType.BYTES);
     }
 }
