@@ -1,55 +1,50 @@
 package ru.bolnik.core;
 
-import io.qameta.allure.Attachment;
+import com.codeborne.selenide.Configuration;
+import io.qameta.allure.Step;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.extension.AfterEachCallback;
-import org.junit.jupiter.api.extension.ExtensionContext;
-import org.openqa.selenium.OutputType;
-import org.openqa.selenium.TakesScreenshot;
-import org.openqa.selenium.WebDriver;
-import org.openqa.selenium.support.ui.WebDriverWait;
-import io.qameta.allure.junit5.AllureJunit5;
-import org.junit.jupiter.api.extension.ExtendWith;
 
-import java.time.Duration;
+import static com.codeborne.selenide.Selenide.closeWebDriver;
 
-@ExtendWith(AllureJunit5.class)
-public abstract class BaseTest implements AfterEachCallback {
-
-    protected WebDriver driver;
-    protected WebDriverWait wait;
+public abstract class BaseTest {
 
     protected static final Logger log = LogManager.getLogger(BaseTest.class);
 
     @BeforeEach
     void setUp() {
-        log.info("Запуск UI теста. Инициализация браузера");
-
-        driver = DriverFactory.getDriver();
-        log.info("Браузер успешно создан: {}", driver.getClass().getSimpleName());
-
-        long timeout = Long.parseLong(ConfigManager.get("timeout"));
-        wait = new WebDriverWait(driver, Duration.ofSeconds(timeout));
-
-        log.info("WebDriverWait установлен: {} секунд", timeout);
+        setupSelenide();
     }
 
-
-    @Override
-    public void afterEach(ExtensionContext context) {
-        if (context.getExecutionException().isPresent()) {
-            saveScreenshot();
-        }
-        log.info("Завершение UI теста. Закрытие браузера");
-        DriverFactory.quitDriver();
-        log.info("Браузер успешно закрыт");
+    @AfterEach
+    void tearDown() {
+        closeBrowser();
     }
 
-    @Attachment(value = "Скриншот при ошибке", type = "image/png")
-    public byte[] saveScreenshot() {
-        return ((TakesScreenshot) driver).getScreenshotAs(OutputType.BYTES);
+    @Step("Инициализация браузера (Selenide)")
+    protected void setupSelenide() {
+        log.info("Настройка Selenide");
+
+        Configuration.browser = ConfigManager.get("browser");
+        Configuration.headless = Boolean.parseBoolean(ConfigManager.get("headless"));
+        Configuration.timeout = Long.parseLong(ConfigManager.get("timeout")) * 1000;
+        Configuration.browserSize = "1920x1080";
+        Configuration.pageLoadTimeout = 60000;
+        Configuration.savePageSource = true;
+        Configuration.screenshots = true;
+
+        log.info("Selenide настроен: browser={}, headless={}, timeout={}ms",
+                Configuration.browser,
+                Configuration.headless,
+                Configuration.timeout
+        );
+    }
+
+    @Step("Закрытие браузера")
+    protected void closeBrowser() {
+        log.info("Закрываем браузер");
+        closeWebDriver();
     }
 }
