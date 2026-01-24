@@ -1,25 +1,30 @@
 package ru.bolnik.core;
 
+import io.qameta.allure.restassured.AllureRestAssured;
 import io.restassured.RestAssured;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Tag;
 
+@Tag("api")
 public abstract class BaseApiTest {
 
     protected String apiToken;
-
     protected static final Logger log = LogManager.getLogger(BaseApiTest.class);
 
     @BeforeEach
     void setUp() {
         log.info("Настройка API теста началась");
 
+        // === Allure listener для API ===
+        RestAssured.filters(new AllureRestAssured());
+
         // Базовый URL
         RestAssured.baseURI = ConfigManager.get("base.url");
         log.info("Base URI установлен: {}", RestAssured.baseURI);
 
-        // Токен берем из config.properties
+        // Токен
         apiToken = ConfigManager.get("rp.apiToken");
 
         if (apiToken == null || apiToken.isBlank()) {
