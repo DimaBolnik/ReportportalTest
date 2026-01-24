@@ -1,33 +1,32 @@
 package business.pages;
 
-import org.openqa.selenium.By;
-import org.openqa.selenium.WebDriver;
-import org.openqa.selenium.support.ui.ExpectedConditions;
-import org.openqa.selenium.support.ui.WebDriverWait;
+import com.codeborne.selenide.SelenideElement;
+import io.qameta.allure.Step;
 import ru.bolnik.core.BasePage;
 import ru.bolnik.core.ConfigManager;
 
+import static com.codeborne.selenide.Selenide.$;
+import static com.codeborne.selenide.Condition.visible;
+
 public class LoginPage extends BasePage {
 
-    private final By loginInput = By.name("login");
-    private final By passwordInput = By.name("password");
-    private final By loginButton = By.cssSelector("button[type='submit']");
+    private final SelenideElement loginInput = $("input[name='login']");
+    private final SelenideElement passwordInput = $("input[name='password']");
+    private final SelenideElement loginButton = $("button[type='submit']");
 
-        public LoginPage(WebDriver driver, WebDriverWait wait) {
-        super(driver, wait);
-        log.info("Создан Page Object LoginPage");
+    public LoginPage() {
+        super();
+        pageOpened("LoginPage");
     }
 
-    // Авторизация пользователя
+    @Step("Логин в систему пользователем из config.properties")
     public void login() {
-        log.info("Начинаем логин в систему");
-        wait.until(ExpectedConditions.visibilityOfElementLocated(loginInput)).clear();
-        driver.findElement(loginInput).sendKeys(ConfigManager.get("rp.login"));
+        log.info("Начинаем логин");
 
-        driver.findElement(passwordInput).clear();
-        driver.findElement(passwordInput).sendKeys(ConfigManager.get("rp.password"));
+        loginInput.shouldBe(visible).setValue(ConfigManager.get("rp.login"));
+        passwordInput.setValue(ConfigManager.get("rp.password"));
+        loginButton.click();
 
-        driver.findElement(loginButton).click();
-        log.info("Нажата кнопка логина");
+        log.info("Кнопка логина нажата");
     }
 }
