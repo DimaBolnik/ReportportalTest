@@ -5,10 +5,11 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
-import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Tag;
 
 import static com.codeborne.selenide.Selenide.closeWebDriver;
 
+@Tag("ui")
 public abstract class BaseTest {
 
     protected static final Logger log = LogManager.getLogger(BaseTest.class);

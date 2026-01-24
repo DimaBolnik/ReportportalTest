@@ -90,6 +90,12 @@
             <version>${allure.version}</version>
         </dependency>
 
+        <dependency>
+            <groupId>io.qameta.allure</groupId>
+            <artifactId>allure-rest-assured</artifactId>
+            <version>${allure.version}</version>
+        </dependency>
+
     </dependencies>
 
     <build>
@@ -106,6 +112,7 @@
                             ${project.build.directory}/allure-results
                         </allure.results.directory>
                     </systemPropertyVariables>
+                    <groups>${tags}</groups>
                 </configuration>
             </plugin>
 
@@ -118,5 +125,24 @@
 
         </plugins>
     </build>
+
+    <!-- ================= PROFILES ================= -->
+    <profiles>
+        <!-- UI тесты -->
+        <profile>
+            <id>ui</id>
+            <properties>
+                <tags>ui</tags>
+            </properties>
+        </profile>
+
+        <!-- API тесты -->
+        <profile>
+            <id>api</id>
+            <properties>
+                <tags>api</tags>
+            </properties>
+        </profile>
+    </profiles>
 
 </project>

@@ -12,6 +12,7 @@ import io.qameta.allure.Step;
 import io.qameta.allure.Story;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import ru.bolnik.core.BaseTest;
 import ru.bolnik.core.TestDataManager;
@@ -20,8 +21,9 @@ import static com.codeborne.selenide.Selenide.*;
 import static org.junit.jupiter.api.Assertions.*;
 
 @Epic("UI тесты Report Portal")
-@Feature("Страница Launches")
+@Feature("Launches UI")
 @Owner("Bolnik")
+@Tag("ui")
 public class LaunchesTests extends BaseTest {
 
     private LaunchesPage launchesPage;
