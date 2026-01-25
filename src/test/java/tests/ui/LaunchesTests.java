@@ -23,7 +23,6 @@ import static org.junit.jupiter.api.Assertions.*;
 @Epic("UI тесты Report Portal")
 @Feature("Launches UI")
 @Owner("Bolnik")
-@Tag("ui")
 public class LaunchesTests extends BaseTest {
 
     private LaunchesPage launchesPage;

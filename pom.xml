@@ -15,6 +15,7 @@
 
         <allure.version>2.29.0</allure.version>
         <selenide.version>7.2.3</selenide.version>
+        <tags></tags>
     </properties>
 
     <dependencies>
@@ -126,23 +127,23 @@
         </plugins>
     </build>
 
-    <!-- ================= PROFILES ================= -->
-    <profiles>
-        <!-- UI тесты -->
-        <profile>
-            <id>ui</id>
-            <properties>
-                <tags>ui</tags>
-            </properties>
-        </profile>
+<!--    &lt;!&ndash; ================= PROFILES ================= &ndash;&gt;-->
+<!--    <profiles>-->
+<!--        &lt;!&ndash; UI тесты &ndash;&gt;-->
+<!--        <profile>-->
+<!--            <id>ui</id>-->
+<!--            <properties>-->
+<!--                <tags>ui</tags>-->
+<!--            </properties>-->
+<!--        </profile>-->
 
-        <!-- API тесты -->
-        <profile>
-            <id>api</id>
-            <properties>
-                <tags>api</tags>
-            </properties>
-        </profile>
-    </profiles>
+<!--        &lt;!&ndash; API тесты &ndash;&gt;-->
+<!--        <profile>-->
+<!--            <id>api</id>-->
+<!--            <properties>-->
+<!--                <tags>api</tags>-->
+<!--            </properties>-->
+<!--        </profile>-->
+<!--    </profiles>-->
 
 </project>

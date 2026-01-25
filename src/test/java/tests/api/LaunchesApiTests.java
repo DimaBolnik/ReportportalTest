@@ -21,7 +21,6 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 @Epic("API тесты Report Portal")
 @Feature("Launches API")
 @Owner("Bolnik")
-@Tag("api")
 public class LaunchesApiTests extends BaseApiTest {
 
     private final String projectName = TestDataManager.get("project.name");
