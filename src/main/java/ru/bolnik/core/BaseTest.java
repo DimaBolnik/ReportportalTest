@@ -1,38 +1,34 @@
 package ru.bolnik.core;
 
+import io.qameta.allure.Step;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.BeforeEach;
-import org.openqa.selenium.WebDriver;
-import org.openqa.selenium.support.ui.WebDriverWait;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Tag;
 
-import java.time.Duration;
+import static com.codeborne.selenide.Selenide.closeWebDriver;
 
+@Tag("ui")
 public abstract class BaseTest {
-
-    protected WebDriver driver;
-    protected WebDriverWait wait;
 
     protected static final Logger log = LogManager.getLogger(BaseTest.class);
 
-    @BeforeEach
-    void setUp() {
-        log.info("Запуск UI теста. Инициализация браузера");
-
-        driver = DriverFactory.getDriver();
-        log.info("Браузер успешно создан: {}", driver.getClass().getSimpleName());
-
-        long timeout = Long.parseLong(ConfigManager.get("timeout"));
-        wait = new WebDriverWait(driver, Duration.ofSeconds(timeout));
-
-        log.info("WebDriverWait установлен: {} секунд", timeout);
+    @BeforeAll
+    static void setUp() {
+        log.info("Настройка Selenide через SelenideFactory");
+        SelenideFactory.configure();
     }
 
     @AfterEach
     void tearDown() {
-        log.info("Завершение UI теста. Закрытие браузера");
-        DriverFactory.quitDriver();
-        log.info("Браузер успешно закрыт");
+        closeBrowser();
+    }
+
+    @Step("Закрытие браузера")
+    protected void closeBrowser() {
+        log.info("Закрываем браузер");
+        closeWebDriver();
+        SelenideFactory.removeListener();
     }
 }

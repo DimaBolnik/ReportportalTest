@@ -1,5 +1,6 @@
 package business.api;
 
+import io.qameta.allure.Step;
 import io.restassured.response.Response;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -18,7 +19,7 @@ public class LaunchesApi {
         log.info("LaunchesApi инициализирован");
     }
 
-    // Создание запуска
+    @Step("Создать запуск: project={projectName}, name={launchName}")
     public Response createLaunch(String projectName, String launchName) {
         log.info("Создаём запуск: project={}, name={}", projectName, launchName);
 
@@ -27,41 +28,25 @@ public class LaunchesApi {
           "name": "%s",
           "startTime": "%s"
         }
-        """.formatted(
-                launchName,
-                Instant.now().toString()
-        );
+        """.formatted(launchName, Instant.now().toString());
 
-        Response response = given()
+        return given()
                 .header("Authorization", "Bearer " + apiToken)
                 .contentType("application/json")
                 .body(body)
                 .post("/" + projectName + "/launch");
-
-        log.info("Запуск создан, status={}, id={}",
-                response.getStatusCode(),
-                response.jsonPath().getString("id"));
-
-        return response;
     }
 
-    // Получение запуска по id
+    @Step("Получить запуск по id={launchId}")
     public Response getLaunch(String projectName, String launchId) {
-        log.info("Получаем запуск: project={}, launchId={}", projectName, launchId);
-
-        Response response = given()
+        return given()
                 .header("Authorization", "Bearer " + apiToken)
                 .get("/" + projectName + "/launch/" + launchId);
-
-        log.info("Ответ getLaunch: status={}", response.getStatusCode());
-        return response;
     }
 
-    // Обновление описания запуска
+    @Step("Обновить запуск: id={launchId}")
     public Response updateLaunch(String projectName, String launchId, String description) {
-        log.info("Обновляем запуск: id={}, description={}", launchId, description);
-
-        Response response = given()
+        return given()
                 .header("Authorization", "Bearer " + apiToken)
                 .contentType("application/json")
                 .body("""
@@ -70,39 +55,24 @@ public class LaunchesApi {
                 }
                 """.formatted(description))
                 .put("/" + projectName + "/launch/" + launchId + "/update");
-
-        log.info("Ответ updateLaunch: status={}", response.getStatusCode());
-        return response;
     }
 
-    // Удаление запуска
+    @Step("Удалить запуск: id={launchId}")
     public Response deleteLaunch(String projectName, String launchId) {
-        log.info("Удаляем запуск: id={}", launchId);
-
-        Response response = given()
+        return given()
                 .header("Authorization", "Bearer " + apiToken)
                 .delete("/" + projectName + "/launch/" + launchId);
-
-        log.info("Ответ deleteLaunch: status={}", response.getStatusCode());
-        return response;
     }
 
-    // Получение списка запусков
+    @Step("Получить список запусков проекта {projectName}")
     public Response listLaunches(String projectName) {
-        log.info("Получаем список запусков: project={}", projectName);
-
-        Response response = given()
+        return given()
                 .header("Authorization", "Bearer " + apiToken)
                 .get("/" + projectName + "/launch");
-
-        log.info("Ответ listLaunches: status={}", response.getStatusCode());
-        return response;
     }
 
-    // Завершение запуска
+    @Step("Завершить запуск: id={launchId}")
     public Response finishLaunch(String projectName, String launchId) {
-        log.info("Завершаем запуск: id={}", launchId);
-
         String body = """
         {
           "endTime": "%s",
@@ -110,37 +80,25 @@ public class LaunchesApi {
         }
         """.formatted(Instant.now().toString());
 
-        Response response = given()
+        return given()
                 .header("Authorization", "Bearer " + apiToken)
                 .contentType("application/json")
                 .body(body)
                 .put("/" + projectName + "/launch/" + launchId + "/finish");
-
-        log.info("Ответ finishLaunch: status={}", response.getStatusCode());
-        return response;
     }
 
-    // Получение всех уникальных владельцев запусков проекта
+    @Step("Получить владельцев запусков проекта {projectName}")
     public Response getLaunchOwners(String projectName, String mode) {
-        log.info("Получаем список владельцев запусков проекта: project={}, mode={}", projectName, mode);
-
-        Response response = given()
+        return given()
                 .header("Authorization", "Bearer " + apiToken)
-                .queryParam("filter.cnt.user", mode) // передаём mode, по умолчанию "DEFAULT"
+                .queryParam("filter.cnt.user", mode)
                 .get("/" + projectName + "/launch/owners");
-
-        log.info("Ответ getLaunchOwners: status={}, body={}", response.getStatusCode(), response.asString());
-        return response;
     }
 
-
+    @Step("Получить id первого запуска проекта {projectName}")
     public String getFirstLaunchId(String projectName) {
-        log.info("Получаем id первого запуска");
-
         Response response = listLaunches(projectName);
         response.then().statusCode(200);
-
         return response.jsonPath().getString("content[0].id");
     }
-
 }

@@ -12,8 +12,9 @@ target/
 *.iml
 *.ipr
 .idea/
-
-
+.allure/
+build/
+logs/
 ### Eclipse ###
 .apt_generated
 .classpath

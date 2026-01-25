@@ -1,135 +1,160 @@
 package business.pages;
 
-import org.openqa.selenium.By;
-import org.openqa.selenium.TimeoutException;
-import org.openqa.selenium.WebDriver;
-import org.openqa.selenium.WebElement;
-import org.openqa.selenium.support.ui.ExpectedConditions;
-import org.openqa.selenium.support.ui.WebDriverWait;
-import ru.bolnik.core.BasePage;
 import business.enums.LaunchFilterField;
 import business.enums.SortOption;
+import com.codeborne.selenide.SelenideElement;
+import io.qameta.allure.Step;
+import org.openqa.selenium.By;
+import ru.bolnik.core.BasePage;
+
+import static com.codeborne.selenide.Condition.visible;
+import static com.codeborne.selenide.Condition.clickable;
+import static com.codeborne.selenide.Selenide.$;
+import static io.qameta.allure.Allure.step;
 
 public class LaunchesPage extends BasePage {
 
-    private final By logView = By.xpath("//div[contains(@class,'viewTabs__view-tabs')]/child::a[text()='Log view']");
-    private final By addFilterButton = By.xpath("//span[text()='Add filter']/ancestor::button");
-    private final By sortDropdownArrow = By.xpath("//span[contains(@class, 'inputDropdownSorting__arrow')]");
-    private final By sortValue = By.xpath("//span[contains(@class, 'inputDropdownSorting__value')]");
-    private final By nameInputLaunchName = By.cssSelector("input[placeholder='Enter name']");
-    private final By clearButtonLaunchName = By.xpath("//i[contains(@class, 'inputConditional__clear')]");
-    private final By moreButton = By.xpath("//div[contains(@class, 'entitiesSelector__toggler') and normalize-space(text())='More']");
-    private final By firstLaunchRow = By.xpath("//div[contains(@class, 'gridHeader')]/following-sibling::*[@data-id]");
+    private final SelenideElement logView =
+            $(By.xpath("//div[contains(@class,'viewTabs__view-tabs')]/child::a[text()='Log view']"));
 
-    public LaunchesPage(WebDriver driver, WebDriverWait wait) {
-        super(driver, wait);
+    private final SelenideElement addFilterButton =
+            $(By.xpath("//span[text()='Add filter']/ancestor::button"));
+
+    private final SelenideElement sortDropdownArrow =
+            $(By.xpath("//span[contains(@class, 'inputDropdownSorting__arrow')]"));
+
+    private final SelenideElement sortValue =
+            $(By.xpath("//span[contains(@class, 'inputDropdownSorting__value')]"));
+
+    private final SelenideElement nameInputLaunchName =
+            $(By.cssSelector("input[placeholder='Enter name']"));
+
+    private final SelenideElement clearButtonLaunchName =
+            $(By.xpath("//i[contains(@class, 'inputConditional__clear')]"));
+
+    private final SelenideElement moreButton =
+            $(By.xpath("//div[contains(@class, 'entitiesSelector__toggler') and normalize-space(text())='More']"));
+
+    private final SelenideElement firstLaunchRow =
+            $(By.xpath("//div[contains(@class, 'gridHeader')]/following-sibling::*[@data-id]"));
+
+    public LaunchesPage() {
+        super();
         log.info("Создан Page Object LaunchesPage");
     }
 
-    // Клик по конкретному запуску по id и имени
+    @Step("Клик по запуску с ID {launchId} и именем '{launchName}'")
     public void clickSpecificLaunch(String launchId, String launchName) {
-        log.info("Кликаем по запуску: id={}, name={}", launchId, launchName);
-        wait.until(ExpectedConditions.elementToBeClickable(launchById(launchId, launchName))).click();
+        step("Ожидание видимости и клик по запуску", () -> {
+            launchById(launchId, launchName).shouldBe(visible).click();
+        });
     }
 
-    // Клик по кнопке Log view
+    @Step("Клик по кнопке 'Log view'")
     public void clickLogView() {
-        log.info("Кликаем по кнопке 'Log view'");
-        wait.until(ExpectedConditions.elementToBeClickable(logView)).click();
+        step("Ожидание кликабельности и нажатие кнопки 'Log view'", () -> {
+            logView.shouldBe(clickable).click();
+        });
     }
 
-    // Клик по кнопке Add filter
+    @Step("Клик по кнопке 'Add filter'")
     public void clickAddFilter() {
-        log.info("Кликаем по кнопке 'Add filter'");
-        wait.until(ExpectedConditions.elementToBeClickable(addFilterButton)).click();
+        step("Ожидание кликабельности и нажатие кнопки 'Add filter'", () -> {
+            addFilterButton.shouldBe(clickable).click();
+        });
     }
 
-    // Выбор сортировки из enum
+    @Step("Выбор сортировки: {option}")
     public void selectSortBy(SortOption option) {
-        log.info("Открываем выпадающий список сортировки");
-        wait.until(ExpectedConditions.elementToBeClickable(sortDropdownArrow)).click();
-        wait.until(ExpectedConditions.elementToBeClickable(
-                By.xpath("//div[text()='" + option.getText() + "']"))).click();
-        log.info("Выбрана сортировка: {}", option.getText());
+        step("Открытие выпадающего списка сортировки", () -> {
+            sortDropdownArrow.shouldBe(clickable).click();
+        });
+        step("Выбор опции: " + option.getText(), () -> {
+            $(By.xpath("//div[text()='" + option.getText() + "']")).shouldBe(clickable).click();
+        });
     }
 
-    // Получение текущей выбранной сортировки
+    @Step("Получение текущей выбранной сортировки")
     public String getSelectedSortValue() {
-        String value = wait.until(ExpectedConditions.visibilityOfElementLocated(sortValue)).getText();
-        log.info("Текущая выбранная сортировка: {}", value);
-        return value;
+        return step("Получение текста выбранной сортировки", () -> {
+            return sortValue.shouldBe(visible).getText();
+        });
     }
 
-    // Ввод имени запуска в поле поиска
+    @Step("Ввод имени запуска: '{name}'")
     public void enterLaunchName(String name) {
-        log.info("Очищаем поле поиска по имени запуска");
-        wait.until(ExpectedConditions.elementToBeClickable(clearButtonLaunchName)).click();
-        WebElement input = wait.until(ExpectedConditions.elementToBeClickable(nameInputLaunchName));
-        input.clear();
-        input.sendKeys(name);
-        log.info("Вводим имя запуска: {}", name);
+        step("Очистка поля ввода", () -> {
+            clearButtonLaunchName.shouldBe(clickable).click();
+        });
+        step("Ввод имени: " + name, () -> {
+            nameInputLaunchName.shouldBe(visible).setValue(name);
+        });
     }
 
-    // Локатор по имени запуска
-    private By launchByName(String name) {
-        return By.xpath("//a[contains(@class,'itemInfo__name-link')]//span[text()='" + name + "']");
+    // Внутренний метод — не шаг
+    private SelenideElement launchByName(String name) {
+        return $(By.xpath("//a[contains(@class,'itemInfo__name-link')]//span[text()='" + name + "']"));
     }
 
-    // Проверка, что запуск с заданным именем отображается
+    @Step("Проверка, что запуск с именем '{name}' отображается на странице")
     public boolean isLaunchWithNameDisplayed(String name) {
-        try {
-            wait.until(ExpectedConditions.visibilityOfElementLocated(launchByName(name)));
-            log.info("Запуск с именем '{}' отображается на странице", name);
-            return true;
-        } catch (TimeoutException e) {
-            log.warn("Запуск с именем '{}' не найден на странице", name);
-            return false;
-        }
+        return step("Проверка видимости запуска с именем: " + name, () -> {
+            try {
+                launchByName(name).shouldBe(visible);
+                return true;
+            } catch (Exception e) {
+                return false;
+            }
+        });
     }
 
-    // Открыть More и выбрать поле фильтра
+    @Step("Открыть 'More' и выбрать фильтр: '{field}'")
     public void openMoreAndSelectField(LaunchFilterField field) {
-        log.info("Открываем 'More' для выбора поля фильтра");
-        wait.until(ExpectedConditions.elementToBeClickable(moreButton)).click();
-        By checkboxLocator = By.xpath("//label[contains(@class,'inputCheckbox__input-checkbox')]//span[text()='"
-                                      + field.getDisplayName() + "']");
-        wait.until(ExpectedConditions.elementToBeClickable(checkboxLocator)).click();
-        log.info("Выбран фильтр: {}", field.getDisplayName());
+        step("Открытие меню 'More'", () -> {
+            moreButton.shouldBe(clickable).click();
+        });
+        step("Выбор фильтра: " + field.getDisplayName(), () -> {
+            $(By.xpath(
+                    "//label[contains(@class,'inputCheckbox__input-checkbox')]//span[text()='"
+                    + field.getDisplayName() + "']"))
+                    .shouldBe(clickable)
+                    .click();
+        });
     }
 
-    // Проверка, что фильтр активен
+    @Step("Проверка, что фильтр '{filterName}' активен")
     public boolean isFilterSelected(String filterName) {
-        try {
-            wait.until(ExpectedConditions.visibilityOfElementLocated(
-                    By.xpath(String.format("//span[contains(@class,'fieldFilterEntity__entity-name') and text()='%s']", filterName))
-            ));
-            log.info("Фильтр '{}' активен на странице", filterName);
-            return true;
-        } catch (Exception e) {
-            log.warn("Фильтр '{}' не активен на странице", filterName);
-            return false;
-        }
+        return step("Проверка активности фильтра: " + filterName, () -> {
+            try {
+                $(By.xpath(
+                        "//span[contains(@class,'fieldFilterEntity__entity-name') and text()='" + filterName + "']"))
+                        .shouldBe(visible);
+                return true;
+            } catch (Exception e) {
+                return false;
+            }
+        });
     }
 
-    // Локатор по id и имени запуска
-    private By launchById(String launchId, String launchName) {
-        return By.xpath("//div[@data-id='" + launchId + "']//span[text()='" + launchName + "']");
+    // Внутренний метод — не шаг
+    private SelenideElement launchById(String launchId, String launchName) {
+        return $(By.xpath("//div[@data-id='" + launchId + "']//span[text()='" + launchName + "']"));
     }
 
-    // Получить id первого запуска
+    @Step("Получить ID первого запуска в списке")
     public String getFirstLaunchId() {
-        log.info("Получаем ID первого запуска");
-        WebElement row = wait.until(ExpectedConditions.visibilityOfElementLocated(firstLaunchRow));
-        return row.getAttribute("data-id");
+        return step("Получение атрибута 'data-id' первой строки", () -> {
+            return firstLaunchRow.shouldBe(visible).getAttribute("data-id");
+        });
     }
 
-    // Получить имя первого запуска
+    @Step("Получить имя первого запуска в списке")
     public String getFirstLaunchName() {
-        log.info("Получаем имя первого запуска");
-        WebElement row = wait.until(ExpectedConditions.visibilityOfElementLocated(firstLaunchRow));
-
-        return row.findElement(
-                By.xpath(".//a[contains(@class,'itemInfo__name-link')]//span")
-        ).getText();
+        return step("Получение имени первого запуска", () -> {
+            return firstLaunchRow
+                    .$(By.xpath(".//a[contains(@class,'itemInfo__name-link')]//span"))
+                    .shouldBe(visible)
+                    .getText();
+        });
     }
 }

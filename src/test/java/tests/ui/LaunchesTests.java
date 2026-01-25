@@ -1,84 +1,103 @@
 package tests.ui;
 
 import business.enums.LaunchFilterField;
+import business.enums.SortOption;
 import business.pages.LaunchesPage;
 import business.pages.LoginPage;
-import business.enums.SortOption;
+import io.qameta.allure.Description;
+import io.qameta.allure.Epic;
+import io.qameta.allure.Feature;
+import io.qameta.allure.Owner;
+import io.qameta.allure.Step;
+import io.qameta.allure.Story;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import ru.bolnik.core.BaseTest;
 import ru.bolnik.core.TestDataManager;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static com.codeborne.selenide.Selenide.*;
+import static org.junit.jupiter.api.Assertions.*;
 
+@Epic("UI тесты Report Portal")
+@Feature("Launches UI")
+@Owner("Bolnik")
 public class LaunchesTests extends BaseTest {
 
     private LaunchesPage launchesPage;
     private String launchName;
     private String launchCheckingId;
 
-    // Логинимся перед каждым тестом
     @BeforeEach
+    @Step("Авторизация пользователя и инициализация LaunchesPage")
     void login() {
-        launchesPage = new LaunchesPage(driver, wait);
+        log.info("Открываем страницу логина");
+        open(TestDataManager.get("login.url"));
 
-        log.info("Открываем страницу логина: {}", TestDataManager.get("login.url"));
-        driver.get(TestDataManager.get("login.url"));
-
-        LoginPage loginPage = new LoginPage(driver, wait);
+        LoginPage loginPage = new LoginPage();
         loginPage.login();
-        log.info("Успешно выполнен логин");
+
+        launchesPage = new LaunchesPage();
 
         launchName = launchesPage.getFirstLaunchName();
         launchCheckingId = launchesPage.getFirstLaunchId();
-        log.info("Инициализирован LaunchesPage");
     }
 
-    // Проверка открытия страницы логов для конкретного запуска
     @Test
+    @DisplayName("Проверка открытия страницы логов конкретного запуска")
+    @Story("Просмотр логов запуска")
+    @Description("Проверка открытия страницы логов для конкретного запуска из списка")
     void checkingLogsTest() {
-        log.info("Запуск теста checkingLogsTest для launchId={}", launchCheckingId);
         launchesPage.clickSpecificLaunch(launchCheckingId, launchName);
         launchesPage.clickLogView();
 
-        assertTrue(driver.getCurrentUrl().contains("/launches/all/" + launchCheckingId + "/log"),
+        String currentUrl = webdriver().driver().url();
+        assertTrue(currentUrl.contains("/launches/all/" + launchCheckingId + "/log"),
                 "Страница логов не открылась");
     }
 
-    // Фильтрация по имени запуска
     @Test
+    @DisplayName("Фильтрация запусков по имени")
+    @Story("Фильтрация запусков")
+    @Description("Проверка фильтрации запусков по имени")
     void selectionByNameTest() {
-        log.info("Запуск теста selectionByNameTest для launchName={}", launchName);
         launchesPage.clickAddFilter();
         launchesPage.enterLaunchName(launchName);
 
-        boolean isDisplayed = launchesPage.isLaunchWithNameDisplayed(launchName);
-        assertTrue(isDisplayed, "Запуск с названием '" + launchName + "' не отображается в таблице.");
+        assertTrue(
+                launchesPage.isLaunchWithNameDisplayed(launchName),
+                "Запуск с названием '" + launchName + "' не отображается"
+        );
     }
 
-    // Проверка сортировки по имени запуска
     @Test
+    @DisplayName("Сортировка запусков по имени")
+    @Story("Сортировка запусков")
+    @Description("Проверка сортировки запусков по имени")
     void selectionByFilterTest() {
-        log.info("Запуск теста selectionByFilterTest");
         launchesPage.clickAddFilter();
         launchesPage.selectSortBy(SortOption.LAUNCH_NAME);
 
-        String selected = launchesPage.getSelectedSortValue();
-        assertEquals(SortOption.LAUNCH_NAME.getText(), selected,
-                "Выбранная сортировка не совпадает с отображаемой");
+        assertEquals(
+                SortOption.LAUNCH_NAME.getText(),
+                launchesPage.getSelectedSortValue(),
+                "Сортировка не совпадает"
+        );
     }
 
-    // Выбор поля через More
     @Test
+    @DisplayName("Выбор поля фильтра")
+    @Story("Выбор полей фильтра")
+    @Description("Проверка выбора поля фильтра через кнопку More")
     void selectFieldFromMoreTest() {
-        log.info("Запуск теста selectFieldFromMoreTest");
         launchesPage.clickAddFilter();
 
         LaunchFilterField field = LaunchFilterField.LAUNCH_NUMBER;
         launchesPage.openMoreAndSelectField(field);
 
-        boolean isDisplayed = launchesPage.isFilterSelected(field.getDisplayName());
-        assertTrue(isDisplayed, "Фильтр с названием '" + field.getDisplayName() + "' не отображается на странице.");
+        assertTrue(
+                launchesPage.isFilterSelected(field.getDisplayName()),
+                "Фильтр не отображается"
+        );
     }
 }

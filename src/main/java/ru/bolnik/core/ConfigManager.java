@@ -32,8 +32,16 @@ public class ConfigManager {
     }
 
     public static String get(String key) {
+        String envKey = key.toUpperCase().replace(".", "_");
+
+        String envValue = System.getenv(envKey);
+        if (envValue != null && !envValue.isBlank()) {
+            log.debug("Чтение ENV: {} = {}", envKey, envValue);
+            return envValue;
+        }
         String value = properties.getProperty(key);
-        log.debug("Чтение конфига: {} = {}", key, value);
+        log.debug("Чтение properties: {} = {}", key, value);
         return value;
     }
+
 }
