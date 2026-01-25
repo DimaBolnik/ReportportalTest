@@ -74,4 +74,4 @@ jobs:
           RP_PASSWORD: ${{ secrets.RP_PASSWORD }}
           RP_API_TOKEN: ${{ secrets.RP_API_TOKEN }}
           REMOTE: on
-          REMOTE_URL: https://selenoid.autotests.cloud/wd/hub
+          REMOTE_URL: https://user1:1234@selenoid.autotests.cloud/wd/hub
