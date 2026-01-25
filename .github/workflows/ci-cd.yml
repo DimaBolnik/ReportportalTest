@@ -46,7 +46,7 @@ jobs:
           java-version: 17
 
       - name: Run API tests
-        run: mvn -B test -Dtest=*ApiTest
+        run: mvn -B test -Dtags=api
         env:
           RP_LOGIN: ${{ secrets.RP_LOGIN }}
           RP_PASSWORD: ${{ secrets.RP_PASSWORD }}
@@ -68,7 +68,7 @@ jobs:
           java-version: 17
 
       - name: Run UI tests
-        run: mvn -B test -Dtest=*Tests
+        run: mvn -B test -Dtags=ui
         env:
           RP_LOGIN: ${{ secrets.RP_LOGIN }}
           RP_PASSWORD: ${{ secrets.RP_PASSWORD }}
