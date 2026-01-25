@@ -25,7 +25,7 @@ public abstract class BaseApiTest {
         log.info("Base URI установлен: {}", RestAssured.baseURI);
 
         // Токен
-        apiToken = ConfigManager.get("rp.apiToken");
+        apiToken = ConfigManager.get("rp.api.Token");
 
         if (apiToken == null || apiToken.isBlank()) {
             log.error("API токен пустой или не найден в config.properties");
