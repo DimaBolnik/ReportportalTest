@@ -12,7 +12,6 @@ import io.qameta.allure.Step;
 import io.qameta.allure.Story;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
-import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import ru.bolnik.core.BaseTest;
 import ru.bolnik.core.TestDataManager;
