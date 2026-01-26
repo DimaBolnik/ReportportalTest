@@ -127,23 +127,4 @@
         </plugins>
     </build>
 
-<!--    &lt;!&ndash; ================= PROFILES ================= &ndash;&gt;-->
-<!--    <profiles>-->
-<!--        &lt;!&ndash; UI тесты &ndash;&gt;-->
-<!--        <profile>-->
-<!--            <id>ui</id>-->
-<!--            <properties>-->
-<!--                <tags>ui</tags>-->
-<!--            </properties>-->
-<!--        </profile>-->
-
-<!--        &lt;!&ndash; API тесты &ndash;&gt;-->
-<!--        <profile>-->
-<!--            <id>api</id>-->
-<!--            <properties>-->
-<!--                <tags>api</tags>-->
-<!--            </properties>-->
-<!--        </profile>-->
-<!--    </profiles>-->
-
 </project>
