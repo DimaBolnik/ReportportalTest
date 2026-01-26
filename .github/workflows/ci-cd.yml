@@ -30,15 +30,11 @@ jobs:
       - name: Build
         run: mvn -B clean compile
 
-
   ui-tests:
     name: UI tests
     runs-on: ubuntu-latest
     needs: build
-    env:
-      RP_LOGIN: ${{ secrets.RP_LOGIN }}
-      RP_PASSWORD: ${{ secrets.RP_PASSWORD }}
-      RP_API_TOKEN: ${{ secrets.RP_API_TOKEN }}
+
     steps:
       - uses: actions/checkout@v4
 
@@ -50,16 +46,25 @@ jobs:
 
       - name: Run UI tests
         run: mvn -B test -Dtags=ui
+        env:
+          RP_LOGIN: ${{ secrets.RP_LOGIN }}
+          RP_PASSWORD: ${{ secrets.RP_PASSWORD }}
+          RP_API_TOKEN: ${{ secrets.RP_API_TOKEN }}
 
+      - name: Generate Allure report
+        run: mvn allure:report -Dallure.results.directory=target/allure-results
+
+      - name: Upload Allure results
+        uses: actions/upload-artifact@v3
+        with:
+          name: allure-results
+          path: target/allure-results
 
   api-tests:
     name: API tests
     runs-on: ubuntu-latest
-    needs: ui-tests
-    env:
-      RP_LOGIN: ${{ secrets.RP_LOGIN }}
-      RP_PASSWORD: ${{ secrets.RP_PASSWORD }}
-      RP_API_TOKEN: ${{ secrets.RP_API_TOKEN }}
+    needs: build
+
     steps:
       - uses: actions/checkout@v4
 
@@ -71,3 +76,51 @@ jobs:
 
       - name: Run API tests
         run: mvn -B test -Dtags=api
+        env:
+          RP_LOGIN: ${{ secrets.RP_LOGIN }}
+          RP_PASSWORD: ${{ secrets.RP_PASSWORD }}
+          RP_API_TOKEN: ${{ secrets.RP_API_TOKEN }}
+
+      - name: Generate Allure report
+        run: mvn allure:report -Dallure.results.directory=target/allure-results
+
+      - name: Upload Allure results
+        uses: actions/upload-artifact@v3
+        with:
+          name: allure-results
+          path: target/allure-results
+
+  deploy-allure:
+    name: Deploy Allure to GitHub Pages
+    runs-on: ubuntu-latest
+    needs: [ui-tests, api-tests]
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download UI Allure results
+        uses: actions/download-artifact@v3
+        with:
+          name: allure-results
+          path: target/allure-results-ui
+
+      - name: Download API Allure results
+        uses: actions/download-artifact@v3
+        with:
+          name: allure-results
+          path: target/allure-results-api
+
+      - name: Merge Allure results
+        run: |
+          mkdir -p target/allure-results
+          cp -r target/allure-results-ui/* target/allure-results/
+          cp -r target/allure-results-api/* target/allure-results/
+
+      - name: Generate combined Allure report
+        run: mvn allure:report -Dallure.results.directory=target/allure-results -Dallure.report.directory=target/allure-report
+
+      - name: Deploy to GitHub Pages
+        uses: peaceiris/actions-gh-pages@v7
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: target/allure-report
