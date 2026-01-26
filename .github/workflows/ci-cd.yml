@@ -84,7 +84,7 @@ jobs:
       - name: Upload API Allure results
         uses: actions/upload-artifact@v4
         with:
-          name: allure-results-api    # уникальное имя артефакта
+          name: allure-results-api
           path: target/allure-results
 
   deploy-allure:
@@ -116,7 +116,7 @@ jobs:
         run: mvn allure:report -Dallure.results.directory=target/allure-results -Dallure.report.directory=target/allure-report
 
       - name: Deploy to GitHub Pages
-        uses: peaceiris/actions-gh-pages@v7
+        uses: peaceiris/actions-gh-pages@v6
         with:
-          github_token: ${{ secrets.GITHUB_TOKEN }}  # автоматически доступен в GitHub Actions
+          github_token: ${{ secrets.GITHUB_TOKEN }}
           publish_dir: target/allure-report
