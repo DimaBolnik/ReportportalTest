@@ -79,8 +79,7 @@ jobs:
           RP_API_TOKEN: ${{ secrets.RP_API_TOKEN }}
 
       - name: Generate Allure report
-        run: mvn allure:report -Dallure.results.directory=target/allure-results -Dallure.report.directory=target/allure-report
-
+        run: mvn allure:report
 
       - name: Upload Allure report for deploy
         uses: actions/upload-artifact@v4
@@ -107,4 +106,4 @@ jobs:
         uses: peaceiris/actions-gh-pages@v4
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
-          publish_dir: target/allure-report
+          publish_dir: target/site/allure-maven-plugin
