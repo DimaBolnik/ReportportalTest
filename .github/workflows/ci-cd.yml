@@ -79,7 +79,8 @@ jobs:
           RP_API_TOKEN: ${{ secrets.RP_API_TOKEN }}
 
       - name: Generate Allure report
-        run: mvn allure:report
+        run: mvn allure:report -Dallure.results.directory=target/allure-results -Dallure.report.directory=target/allure-report
+
 
       - name: Upload Allure report for deploy
         uses: actions/upload-artifact@v4
