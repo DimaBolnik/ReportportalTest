@@ -50,12 +50,12 @@ jobs:
 
       - name: Run tests
         run: |
-          # если testType=all — запускаем все тесты
-          if [ "${{ github.event.inputs.testType }}" = "all" ]; then
+          TEST_TYPE="${{ github.event.inputs.testType }}"
+          if [ "$TEST_TYPE" = "all" ]; then
             mvn -B test
           else
-            # иначе запускаем только тесты с указанным тегом (api или ui)
-            mvn -B test -Dtags=${{ github.event.inputs.testType }}
+            mvn -B test -Dtags="$TEST_TYPE"
+          fi
         env:
           RP_LOGIN: ${{ secrets.RP_LOGIN }}
           RP_PASSWORD: ${{ secrets.RP_PASSWORD }}
