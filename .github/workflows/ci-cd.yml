@@ -10,7 +10,6 @@ jobs:
   build:
     name: Build project
     runs-on: ubuntu-latest
-
     steps:
       - uses: actions/checkout@v4
 
@@ -34,7 +33,6 @@ jobs:
     name: UI tests
     runs-on: ubuntu-latest
     needs: build
-
     steps:
       - uses: actions/checkout@v4
 
@@ -51,20 +49,19 @@ jobs:
           RP_PASSWORD: ${{ secrets.RP_PASSWORD }}
           RP_API_TOKEN: ${{ secrets.RP_API_TOKEN }}
 
-      - name: Generate Allure report
+      - name: Generate UI Allure report
         run: mvn allure:report -Dallure.results.directory=target/allure-results
 
-      - name: Upload Allure results
+      - name: Upload UI Allure results
         uses: actions/upload-artifact@v4
         with:
-          name: allure-results
+          name: allure-results-ui    # уникальное имя артефакта
           path: target/allure-results
 
   api-tests:
     name: API tests
     runs-on: ubuntu-latest
     needs: build
-
     steps:
       - uses: actions/checkout@v4
 
@@ -81,33 +78,32 @@ jobs:
           RP_PASSWORD: ${{ secrets.RP_PASSWORD }}
           RP_API_TOKEN: ${{ secrets.RP_API_TOKEN }}
 
-      - name: Generate Allure report
+      - name: Generate API Allure report
         run: mvn allure:report -Dallure.results.directory=target/allure-results
 
-      - name: Upload Allure results
+      - name: Upload API Allure results
         uses: actions/upload-artifact@v4
         with:
-          name: allure-results
+          name: allure-results-api    # уникальное имя артефакта
           path: target/allure-results
 
   deploy-allure:
     name: Deploy Allure to GitHub Pages
     runs-on: ubuntu-latest
     needs: [ui-tests, api-tests]
-
     steps:
       - uses: actions/checkout@v4
 
       - name: Download UI Allure results
         uses: actions/download-artifact@v4
         with:
-          name: allure-results
+          name: allure-results-ui
           path: target/allure-results-ui
 
       - name: Download API Allure results
         uses: actions/download-artifact@v4
         with:
-          name: allure-results
+          name: allure-results-api
           path: target/allure-results-api
 
       - name: Merge Allure results
@@ -122,5 +118,5 @@ jobs:
       - name: Deploy to GitHub Pages
         uses: peaceiris/actions-gh-pages@v7
         with:
-          github_token: ${{ secrets.GITHUB_TOKEN }}
+          github_token: ${{ secrets.GITHUB_TOKEN }}  # автоматически доступен в GitHub Actions
           publish_dir: target/allure-report
