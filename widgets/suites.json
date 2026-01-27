@@ -1,1 +1,1 @@
-{"total":2,"items":[{"uid":"f39b2a96db430e122aa438058b9c1d2f","name":"tests.api.LaunchesApiTests","statistic":{"failed":0,"broken":0,"skipped":0,"passed":6,"unknown":0,"total":6}},{"uid":"d0264b830e5145fe4b8a8d21fafd2af1","name":"tests.ui.LaunchesTests","statistic":{"failed":0,"broken":0,"skipped":0,"passed":4,"unknown":0,"total":4}}]}
+{"total":1,"items":[{"uid":"f39b2a96db430e122aa438058b9c1d2f","name":"tests.api.LaunchesApiTests","statistic":{"failed":0,"broken":0,"skipped":0,"passed":6,"unknown":0,"total":6}}]}
